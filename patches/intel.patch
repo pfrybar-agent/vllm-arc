@@ -1,0 +1,26 @@
+--- a/model_executor/layers/quantization/sym_int4.py
++++ b/model_executor/layers/quantization/sym_int4.py
+@@ -438,8 +438,10 @@
+             return output.reshape(x.shape[:-1] + (output.shape[-1],))
+ 
+-        logger.info_once(
+-            "sym_int4 linear execution is using the XPU W4A16 kernel.",
+-            scope="local",
+-        )
++        # vllm-arc: keep logging out of the compiled graph.
++        if not torch.compiler.is_compiling():
++            logger.info_once(
++                "sym_int4 linear execution is using the XPU W4A16 kernel.",
++                scope="local",
++            )
+         output = torch.ops._xpu_C.int4_gemm_w4a16(
+             x_2d,
+--- a/renderers/hf.py
++++ b/renderers/hf.py
+@@ -375,3 +375,5 @@
+             if _is_var_or_elems_access(rhs, related_varname):
+-                assert isinstance(lhs, jinja2.nodes.Name)
++                # vllm-arc: a namespace attribute does not introduce a local name.
++                if not isinstance(lhs, jinja2.nodes.Name):
++                    continue
+                 yield assign_ast, lhs.name

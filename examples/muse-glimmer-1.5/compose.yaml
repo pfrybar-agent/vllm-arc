@@ -1,0 +1,114 @@
+name: glimmer-arc
+services:
+  glimmer:
+    image: ${ARC_IMAGE:-vllm-arc:local}
+    init: true
+    user: "${ARC_UID:-1000}:${ARC_GID:-1000}"
+    group_add:
+      - "${ARC_RENDER_GID:-109}"
+      - "${ARC_VIDEO_GID:-44}"
+    devices:
+      - /dev/dri:/dev/dri
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 12gb
+    ports:
+      - "127.0.0.1:${ARC_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${GLIMMER_REPO:-${HOME}/.cache/huggingface/hub/models--meta-models--Muse-Glimmer-1.5-30B}
+        target: /target
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${GLIMMER_DRAFT:-${HOME}/models/Muse-Glimmer-1.5-30B-assistant}
+        target: /draft
+        read_only: true
+        bind: {create_host_path: false}
+      - ./guard.py:/example/guard.py:ro
+      - ./health.py:/example/health.py:ro
+      - ./.cache:/cache
+    secrets: [api_key]
+    environment:
+      HOME: /tmp
+      HF_HUB_OFFLINE: "1"
+      VLLM_NO_USAGE_STATS: "1"
+      OMP_NUM_THREADS: "6"
+      VLLM_HOST_IP: 127.0.0.1
+      GLOO_SOCKET_IFNAME: lo
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      VLLM_CACHE_ROOT: /cache/vllm
+      TORCHINDUCTOR_CACHE_DIR: /cache/inductor
+      TRITON_CACHE_DIR: /cache/triton
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["python3", "-B", "/example/guard.py"]
+    command:
+      - /target/snapshots/4bc2b4050e6e7ea0d989131dbe55d7eb5b1a72aa
+      - --served-model-name
+      - glimmer
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --quantization
+      - sym_int4
+      - --dtype
+      - float16
+      - --kv-cache-dtype
+      - auto
+      - --gpu-memory-utilization
+      - "0.96"
+      - --max-model-len
+      - "131072"
+      - --max-num-seqs
+      - "5"
+      - --max-num-batched-tokens
+      - "1024"
+      - --long-prefill-token-threshold
+      - "0"
+      - --block-size
+      - "64"
+      - --enable-prefix-caching
+      - --prefix-cache-retention-interval
+      - "2048"
+      - --speculative-config
+      - '{"method":"dflash","model":"/draft","num_speculative_tokens":7,"quantization":"sym_int4"}'
+      - --enable-auto-tool-choice
+      - --exclude-tools-when-tool-choice-none
+      - --reasoning-parser
+      - muse
+      - --tool-call-parser
+      - muse
+      - --chat-template-content-format
+      - string
+      - --default-chat-template-kwargs
+      - '{"reasoning_effort":"medium"}'
+      - --generation-config
+      - auto
+      - --override-generation-config
+      - '{"temperature":1.0,"top_p":0.95,"top_k":64}'
+      - --limit-mm-per-prompt
+      - '{"image":0,"video":0}'
+      - --enable-prompt-tokens-details
+      - --enable-per-request-metrics
+      - --per-request-spec-decode-metrics
+      - summary
+      - --allowed-origins
+      - '[]'
+      - --middleware
+      - guard.LocalAuth
+    healthcheck:
+      test: ["CMD", "python3", "-B", "/example/health.py"]
+      interval: 30s
+      timeout: 12s
+      retries: 3
+      start_period: 10m
+    logging:
+      driver: local
+      options: {max-size: 20m, max-file: "3"}
+    restart: "${ARC_RESTART:-no}"
+    stop_grace_period: 90s
+
+secrets:
+  api_key:
+    file: ./secrets/api.key

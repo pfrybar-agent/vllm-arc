@@ -1,0 +1,34 @@
+--- a/tool_parsers/muse_tool_parser.py
++++ b/tool_parsers/muse_tool_parser.py
+@@ -58,5 +58,6 @@
+ from vllm.entrypoints.openai.responses.protocol import ResponsesRequest
+ from vllm.logger import init_logger
+-from vllm.renderers.chat_utils import make_tool_call_id
++# vllm-arc: use the pre-0.35 helper location.
++from vllm.entrypoints.chat_utils import make_tool_call_id
+ from vllm.tool_parsers.abstract_tool_parser import (
+     Tool,
+--- a/reasoning/__init__.py
++++ b/reasoning/__init__.py
+@@ -141,4 +141,9 @@
+         "Olmo3ReasoningParser",
+     ),
++    # vllm-arc: preserve the original muse_glimmer registration.
++    "muse": (
++        "muse_reasoning_parser",
++        "MuseReasoningParser",
++    ),
+     "muse_glimmer": (
+         "muse_glimmer_reasoning_parser",
+--- a/tool_parsers/__init__.py
++++ b/tool_parsers/__init__.py
+@@ -167,4 +167,9 @@
+         "Olmo3PythonicToolParser",
+     ),
++    # vllm-arc: preserve the original muse_glimmer registration.
++    "muse": (
++        "muse_tool_parser",
++        "MuseToolParser",
++    ),
+     "muse_glimmer": (
+         "muse_glimmer_tool_parser",

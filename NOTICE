@@ -1,0 +1,14 @@
+vllm-arc
+An independent project. The Apache-2.0 license in this repository covers
+the project code. Container base layers and their dependencies retain their
+own notices and license terms. No model weights are distributed here.
+
+Includes work from vLLM, Copyright contributors to the vLLM project.
+https://github.com/vllm-project/vllm/tree/v0.35.0/vllm
+The three files in vendor/vllm are unchanged copies of the reasoning parser,
+tool parser and schema helper. At build time we change one helper import, add
+the Muse parser registrations and patch the Jinja content-format detector
+and the Intel sym_int4 logger. See patches/ for all changes.
+
+Base image by Intel Corporation, derived from Intel LLM Scaler.
+https://github.com/intel/llm-scaler
