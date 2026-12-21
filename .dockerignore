@@ -10,6 +10,10 @@
 !tests/
 !tests/*.py
 !examples/
+!examples/common/
+!examples/common/guard.py
+!examples/qwen3.8-27b-int4/
+!examples/qwen3.8-27b-int4/compose.yaml
 !examples/muse-glimmer-1.5/
 !examples/muse-glimmer-1.5/*.py
 !examples/muse-glimmer-1.5/compose.yaml

@@ -1,6 +1,7 @@
 """Run only inside the container. Docker captures stdout, so never print the key."""
 
 import json
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -17,5 +18,5 @@ with opener.open(
     urllib.request.Request(url + "/v1/models", headers=headers), timeout=4
 ) as response:
     raise SystemExit(
-        0 if any(m["id"] == "glimmer" for m in json.load(response)["data"]) else 1
+        0 if any(m["id"] == sys.argv[1] for m in json.load(response)["data"]) else 1
     )

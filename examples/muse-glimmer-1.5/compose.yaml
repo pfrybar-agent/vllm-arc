@@ -25,8 +25,8 @@ services:
         target: /draft
         read_only: true
         bind: {create_host_path: false}
-      - ./guard.py:/example/guard.py:ro
-      - ./health.py:/example/health.py:ro
+      - ../common/guard.py:/example/guard.py:ro
+      - ../common/health.py:/example/health.py:ro
       - ./.cache:/cache
     secrets: [api_key]
     environment:
@@ -98,7 +98,7 @@ services:
       - --middleware
       - guard.LocalAuth
     healthcheck:
-      test: ["CMD", "python3", "-B", "/example/health.py"]
+      test: ["CMD", "python3", "-B", "/example/health.py", "glimmer"]
       interval: 30s
       timeout: 12s
       retries: 3

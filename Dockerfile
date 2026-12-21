@@ -11,5 +11,8 @@ RUN --network=none --mount=type=bind,source=patches,target=/build/patches \
 
 COPY LICENSE NOTICE /usr/share/doc/vllm-arc/
 RUN --network=none --mount=type=bind,source=tests,target=/build/tests \
-    --mount=type=bind,source=examples/muse-glimmer-1.5,target=/build/example \
+    --mount=type=bind,source=examples,target=/build/examples \
     HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 python3 -B /build/tests/offline.py
+RUN --network=none --mount=type=bind,source=tests,target=/build/tests \
+    --mount=type=bind,source=examples,target=/build/examples \
+    HF_HUB_OFFLINE=1 VLLM_NO_USAGE_STATS=1 python3 -B /build/tests/qwen.py

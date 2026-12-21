@@ -1,0 +1,88 @@
+name: qwen38-redhat
+services:
+  qwen:
+    image: ${ARC_IMAGE:-ghcr.io/pfrybar-agent/vllm-arc:0.1.0}
+    init: true
+    user: "${ARC_UID:-1000}:${ARC_GID:-1000}"
+    group_add:
+      - "${ARC_RENDER_GID:-109}"
+      - "${ARC_VIDEO_GID:-44}"
+    devices:
+      - /dev/dri:/dev/dri
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    shm_size: 12gb
+    ports:
+      - "127.0.0.1:${ARC_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ${HOME}/.cache/huggingface/hub
+        target: /cache/huggingface/hub
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${HOME}/.cache/vllm/arc-qwen38
+        target: /cache/vllm
+        bind: {create_host_path: false}
+      - ../common/guard.py:/example/guard.py:ro
+      - ../common/health.py:/example/health.py:ro
+    secrets: [api_key]
+    environment:
+      HOME: /tmp
+      HF_HOME: /tmp/huggingface
+      HF_HUB_CACHE: /cache/huggingface/hub
+      HF_HUB_OFFLINE: "${HF_HUB_OFFLINE:-0}"
+      VLLM_NO_USAGE_STATS: "1"
+      VLLM_HOST_IP: 127.0.0.1
+      GLOO_SOCKET_IFNAME: lo
+      VLLM_WORKER_MULTIPROC_METHOD: spawn
+      VLLM_CACHE_ROOT: /cache/vllm
+      TORCHINDUCTOR_CACHE_DIR: /cache/vllm/inductor
+      TRITON_CACHE_DIR: /cache/vllm/triton
+      PYTHONDONTWRITEBYTECODE: "1"
+    entrypoint: ["python3", "-B", "/example/guard.py"]
+    command:
+      - RedHatAI/Qwen3.8-27B-INT4
+      - --revision
+      - 23af0959d2c3a48290e57392f450dfcdce98246f
+      - --served-model-name
+      - qwen3.8-27b
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --max-num-seqs
+      - "4"
+      - --max-model-len
+      - "200000"
+      - --gpu-memory-utilization
+      - "0.95"
+      - --enable-prefix-caching
+      - --enable-prompt-tokens-details
+      - --enable-auto-tool-choice
+      - --tool-call-parser
+      - qwen3_coder
+      - --reasoning-parser
+      - qwen3
+      - --default-chat-template-kwargs
+      - '{"reasoning_effort":"medium","preserve_thinking":true}'
+      - --generation-config
+      - auto
+      - --allowed-origins
+      - '[]'
+      - --middleware
+      - guard.LocalAuth
+    healthcheck:
+      test: ["CMD", "python3", "-B", "/example/health.py", "qwen3.8-27b"]
+      interval: 30s
+      timeout: 12s
+      retries: 3
+      start_period: 20m
+    logging:
+      driver: local
+      options: {max-size: 20m, max-file: "3"}
+    restart: "${ARC_RESTART:-no}"
+    stop_grace_period: 90s
+
+secrets:
+  api_key:
+    file: ./secrets/api.key

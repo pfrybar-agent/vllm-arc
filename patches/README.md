@@ -27,11 +27,24 @@ The default build uses a tiny character tokenizer with synthetic turns. For an a
 docker run --rm --network none --cap-drop ALL --entrypoint python3 \
   --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_OFFLINE=1 \
   -v "$PWD/tests:/build/tests:ro" \
-  -v "$PWD/examples/muse-glimmer-1.5/compose.yaml:/build/example/compose.yaml:ro" \
-  -v "$PWD/examples/muse-glimmer-1.5/guard.py:/build/example/guard.py:ro" \
-  -v "$PWD/examples/muse-glimmer-1.5/smoke.py:/build/example/smoke.py:ro" \
+  -v "$PWD/examples/muse-glimmer-1.5/compose.yaml:/build/examples/muse-glimmer-1.5/compose.yaml:ro" \
+  -v "$PWD/examples/common/guard.py:/build/examples/common/guard.py:ro" \
+  -v "$PWD/examples/muse-glimmer-1.5/smoke.py:/build/examples/muse-glimmer-1.5/smoke.py:ro" \
   -v "$TOKENIZER_DIR:/metadata:ro" \
   vllm-arc:local -B /build/tests/offline.py --tokenizer /metadata
 ```
 
 Repeat the GPU acceptance checks in the [example](../examples/muse-glimmer-1.5/README.md) after changing the base, parser code, prompt template or quantization.
+
+## Qwen compatibility
+
+The build checks the [Qwen example](../examples/qwen3.8-27b-int4/) against the image's CLI and parser registry. For template, compressed-tensors detection and streamed tool checks, set `TOKENIZER_DIR` to an unpacked copy of the pinned Red Hat configuration, tokenizer and chat template. The test runs offline without model weights or GPU access.
+
+```bash
+docker run --rm --network none --cap-drop ALL --entrypoint python3 \
+  --user "$(id -u):$(id -g)" -e HOME=/tmp -e HF_HUB_OFFLINE=1 \
+  -v "$PWD/tests:/build/tests:ro" \
+  -v "$PWD/examples/qwen3.8-27b-int4/compose.yaml:/build/examples/qwen3.8-27b-int4/compose.yaml:ro" \
+  -v "$TOKENIZER_DIR:/metadata:ro" \
+  ghcr.io/pfrybar-agent/vllm-arc:0.1.0 -B /build/tests/qwen.py --metadata /metadata
+```

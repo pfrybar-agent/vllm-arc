@@ -8,6 +8,8 @@ The image inherits the base `vllm serve` entrypoint. Choose the model, quantizat
 
 **Muse Glimmer 1.5 on a B65** — [Recommendations](docs/muse-glimmer-1.5/README.md) · [Benchmark summary](docs/muse-glimmer-1.5/benchmarks.md) · [Compose and live tests](examples/muse-glimmer-1.5/README.md)
 
+**Qwen3.8 27B** — [Red Hat INT4 with tool calling, reasoning and prefix caching](examples/qwen3.8-27b-int4/README.md)
+
 ## Build
 
 On Linux x86-64 with Docker and BuildKit, allow about 40 GB of free space for the Intel base and build cache. No GPU or model is required to build. The build verifies source hashes, applies [two patches](patches/) and runs the [offline tests](tests/offline.py) with networking disabled.

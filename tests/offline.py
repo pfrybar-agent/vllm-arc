@@ -8,9 +8,9 @@ from pathlib import Path
 
 import yaml
 
-example = Path(__file__).resolve().parent.parent / "example"
-if not example.is_dir():
-    example = Path(__file__).resolve().parent.parent / "examples/muse-glimmer-1.5"
+examples = Path(__file__).resolve().parent.parent / "examples"
+example = examples / "muse-glimmer-1.5"
+sys.path.insert(0, str(examples / "common"))
 sys.path.insert(0, str(example))
 from smoke import STRENGTHS, check, collect
 
